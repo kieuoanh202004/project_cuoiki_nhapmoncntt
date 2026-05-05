@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="FinanceFlow - Ứng dụng quản lý chi tiêu cá nhân thông minh, theo dõi thu nhập và chi tiêu hàng ngày.">
+    <title>FinanceFlow - Quản Lý Chi Tiêu Premium</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles"></i>
+                </div>
+                <span>FinanceFlow</span>
+            </div>
+
+            <ul class="nav-links">
+                <li>
+                    <a href="#" class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                        <i data-lucide="layout-grid"></i>
+                        <span>Tổng quan</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-view="transactions" id="nav-transactions">
+                        <i data-lucide="arrow-left-right"></i>
+                        <span>Giao dịch</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-view="budget" id="nav-budget">
+                        <i data-lucide="wallet"></i>
+                        <span>Ngân sách</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="nav-item" data-view="settings" id="nav-settings">
+                        <i data-lucide="settings-2"></i>
+                        <span>Cài đặt</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item theme-toggle-btn" id="theme-toggle">
+                    <i data-lucide="moon"></i>
+                    <span>Chế độ tối</span>
+                </a>
+                <div class="sidebar-version">v2.0</div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+
+            <!-- ============================================================ -->
+            <!-- VIEW: DASHBOARD                                               -->
+            <!-- ============================================================ -->
+            <section id="view-dashboard" class="view active animate-fade">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Xin chào! 👋</h1>
+                        <p class="subtitle">Chào mừng bạn quay trở lại với <strong>FinanceFlow</strong>.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showAddTransaction()" id="add-transaction-btn">
+                        <i data-lucide="plus-circle"></i>
+                        <span>Thêm giao dịch</span>
+                    </button>
+                </header>
+
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card stat-balance">
+                        <div class="stat-icon-wrap">
+                            <i data-lucide="landmark"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Số dư hiện tại</div>
+                            <div class="stat-value" id="total-balance">0 đ</div>
+                            <div class="stat-sub">Tổng tài sản ròng</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-income">
+                        <div class="stat-icon-wrap">
+                            <i data-lucide="trending-up"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Thu nhập (tháng này)</div>
+                            <div class="stat-value income" id="monthly-income">+0 đ</div>
+                            <div class="stat-sub">Tổng khoản thu</div>
+                        </div>
+                    </div>
+                    <div class="stat-card stat-expense">
+                        <div class="stat-icon-wrap">
+                            <i data-lucide="trending-down"></i>
+                        </div>
+                        <div class="stat-info">
+                            <div class="stat-label">Chi tiêu (tháng này)</div>
+                            <div class="stat-value expense" id="monthly-expense">-0 đ</div>
+                            <div class="stat-sub">Tổng khoản chi</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Phân tích tài chính</span>
+                            <span class="card-badge">Theo tháng</span>
+                        </div>
+                        <canvas id="mainChart" height="220"></canvas>
+                    </div>
+                    <div class="card">
+                        <div class="card-title">
+                            <span>Giao dịch gần nhất</span>
+                            <a href="#" class="card-link" onclick="switchView('transactions')">Xem tất cả →</a>
+                        </div>
+                        <div class="table-container">
+                            <table id="recent-transactions-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ngày</th>
+                                        <th>Danh mục</th>
+                                        <th>Số tiền</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- VIEW: TRANSACTIONS                                            -->
+            <!-- ============================================================ -->
+            <section id="view-transactions" class="view animate-fade" style="display: none;">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Lịch sử giao dịch</h1>
+                        <p class="subtitle">Toàn bộ thu chi được ghi lại tại đây.</p>
+                    </div>
+                    <div class="header-actions">
+                        <div class="filter-wrap">
+                            <i data-lucide="calendar" class="filter-icon"></i>
+                            <input type="month" id="filter-month" onchange="renderFullTable()">
+                        </div>
+                        <button class="btn btn-primary" onclick="showAddTransaction()">
+                            <i data-lucide="plus-circle"></i>
+                            <span>Thêm mới</span>
+                        </button>
+                    </div>
+                </header>
+
+                <div class="card">
+                    <div id="empty-state" class="empty-state" style="display:none;">
+                        <i data-lucide="inbox"></i>
+                        <p>Không có giao dịch nào</p>
+                        <span>Hãy thêm giao dịch đầu tiên của bạn!</span>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Ngày</th>
+                                    <th>Loại</th>
+                                    <th>Danh mục</th>
+                                    <th>Số tiền</th>
+                                    <th>Ghi chú</th>
+                                    <th>Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="full-transactions-table"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- VIEW: BUDGET                                                  -->
+            <!-- ============================================================ -->
+            <section id="view-budget" class="view animate-fade" style="display: none;">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Ngân sách</h1>
+                        <p class="subtitle">Quản lý hạn mức chi tiêu theo danh mục.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="showBudgetModal()">
+                        <i data-lucide="plus-circle"></i>
+                        <span>Đặt ngân sách</span>
+                    </button>
+                </header>
+
+                <div id="budget-list" class="budget-grid">
+                    <!-- Budget items rendered by JS -->
+                    <div class="budget-empty" id="budget-empty">
+                        <i data-lucide="piggy-bank"></i>
+                        <p>Chưa có ngân sách nào</p>
+                        <span>Nhấn "Đặt ngân sách" để bắt đầu theo dõi chi tiêu theo danh mục.</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- VIEW: SETTINGS                                                -->
+            <!-- ============================================================ -->
+            <section id="view-settings" class="view animate-fade" style="display: none;">
+                <header class="page-header">
+                    <div class="page-header-text">
+                        <h1>Cài đặt</h1>
+                        <p class="subtitle">Tuỳ chỉnh ứng dụng theo ý bạn.</p>
+                    </div>
+                </header>
+
+                <div class="settings-grid">
+                    <div class="card settings-section">
+                        <div class="card-title">
+                            <span><i data-lucide="palette"
+                                    style="display:inline; vertical-align:middle; margin-right:8px; width:18px;"></i>Giao
+                                diện</span>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">Chế độ tối</div>
+                                <div class="setting-desc">Bật/tắt giao diện tối để giảm mỏi mắt</div>
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="dark-mode-toggle" checked onchange="toggleTheme(this)">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="card settings-section">
+                        <div class="card-title">
+                            <span><i data-lucide="database"
+                                    style="display:inline; vertical-align:middle; margin-right:8px; width:18px;"></i>Dữ
+                                liệu</span>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">Xoá toàn bộ dữ liệu</div>
+                                <div class="setting-desc">Xoá tất cả giao dịch và ngân sách (không thể hoàn tác)</div>
+                            </div>
+                            <button class="btn btn-danger" onclick="clearAllData()">
+                                <i data-lucide="trash-2"></i> Xoá tất cả
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card settings-section">
+                        <div class="card-title">
+                            <span><i data-lucide="info"
+                                    style="display:inline; vertical-align:middle; margin-right:8px; width:18px;"></i>Thông
+                                tin ứng dụng</span>
+                        </div>
+                        <div class="setting-item">
+                            <div class="setting-info">
+                                <div class="setting-name">FinanceFlow</div>
+                                <div class="setting-desc">Phiên bản 2.0 · Quản lý chi tiêu cá nhân</div>
+                            </div>
+                            <span class="version-badge">v2.0</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================================ -->
+            <!-- MODAL: ADD TRANSACTION                                        -->
+            <!-- ============================================================ -->
+            <div id="modal-container" class="modal-overlay" style="display: none;">
+                <div class="modal-card animate-fade">
+                    <div class="modal-header">
+                        <h2>Thêm Giao Dịch Mới</h2>
+                        <button class="modal-close-btn" onclick="closeModal()" aria-label="Đóng">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+
+                    <!-- Type Toggle -->
+                    <div class="type-toggle-group">
+                        <button type="button" class="type-btn active" id="type-btn-chi"
+                            onclick="setTransactionType('chi')">
+                            <i data-lucide="minus-circle"></i> Chi tiêu
+                        </button>
+                        <button type="button" class="type-btn type-btn-income" id="type-btn-thu"
+                            onclick="setTransactionType('thu')">
+                            <i data-lucide="plus-circle"></i> Thu nhập
+                        </button>
+                    </div>
+                    <input type="hidden" id="t-type" value="chi">
+
+                    <form id="transaction-form" onsubmit="handleTransactionSubmit(event)">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="t-amount">Số tiền (VND)</label>
+                                <div class="input-wrap">
+                                    <i data-lucide="banknote" class="input-icon"></i>
+                                    <input type="number" id="t-amount" required placeholder="500.000">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="t-date">Ngày thực hiện</label>
+                                <div class="input-wrap">
+                                    <i data-lucide="calendar" class="input-icon"></i>
+                                    <input type="date" id="t-date" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="t-category">Danh mục</label>
+                            <div class="input-wrap">
+                                <i data-lucide="tag" class="input-icon"></i>
+                                <input type="text" id="t-category" required
+                                    placeholder="Ăn uống, Giải trí, Di chuyển...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="t-note">Ghi chú (tuỳ chọn)</label>
+                            <textarea id="t-note" rows="2" placeholder="Nhập mô tả giao dịch..."></textarea>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeModal()">Huỷ bỏ</button>
+                            <button type="submit" class="btn btn-primary" id="submit-btn">
+                                <i data-lucide="save"></i> Lưu giao dịch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ============================================================ -->
+            <!-- MODAL: SET BUDGET                                             -->
+            <!-- ============================================================ -->
+            <div id="budget-modal-container" class="modal-overlay" style="display: none;">
+                <div class="modal-card animate-fade">
+                    <div class="modal-header">
+                        <h2>Đặt Ngân Sách</h2>
+                        <button class="modal-close-btn" onclick="closeBudgetModal()" aria-label="Đóng">
+                            <i data-lucide="x"></i>
+                        </button>
+                    </div>
+                    <form id="budget-form" onsubmit="handleBudgetSubmit(event)">
+                        <div class="form-group">
+                            <label for="b-category">Danh mục</label>
+                            <div class="input-wrap">
+                                <i data-lucide="tag" class="input-icon"></i>
+                                <input type="text" id="b-category" required placeholder="Ăn uống, Giải trí...">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label for="b-amount">Hạn mức (VND/tháng)</label>
+                            <div class="input-wrap">
+                                <i data-lucide="banknote" class="input-icon"></i>
+                                <input type="number" id="b-amount" required placeholder="2.000.000">
+                            </div>
+                        </div>
+                        <div class="modal-actions">
+                            <button type="button" class="btn btn-secondary" onclick="closeBudgetModal()">Huỷ bỏ</button>
+                            <button type="submit" class="btn btn-primary">
+                                <i data-lucide="save"></i> Lưu ngân sách
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="script.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>

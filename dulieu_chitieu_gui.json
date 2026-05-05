@@ -1,0 +1,13 @@
+{
+    "transactions": [
+        {
+            "id": "20260505221425",
+            "loai": "chi",
+            "so_tien": 50000.0,
+            "danh_muc": "Test Flask",
+            "ngay": "2026-05-05",
+            "ghi_chu": ""
+        }
+    ],
+    "budgets": {}
+}
